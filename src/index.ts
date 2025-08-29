@@ -189,44 +189,44 @@ const GetOpenAccessArgs = {
 const GetOpenAccessSchema = z.object(GetOpenAccessArgs);
 type GetOpenAccess = z.output<typeof GetOpenAccessSchema>;
 
-// server.tool(
-//   "get-open-access",
-//   "Return up to 'max' open-access objects (isPublicDomain=true).",
-//   GetOpenAccessArgs,
-//   async (input: GetOpenAccess) => {
-//     const params = new URLSearchParams({ q: input.q ?? "*" });
-//     // Not all filters exist for isPublicDomain on search; filter at object fetch time
-//     const search = await getJson<SearchResp>(`${BASE}/search?${params.toString()}`);
-//     const ids = search.objectIDs ?? [];
-//     const results: Array<Pick<ObjectResp, "objectID" | "title" | "isPublicDomain" | "primaryImageSmall">> = [];
+server.tool(
+  "get-open-access",
+  "Return up to 'max' open-access objects (isPublicDomain=true).",
+  GetOpenAccessArgs,
+  async (input: GetOpenAccess) => {
+    const params = new URLSearchParams({ q: input.q ?? "*" });
+    // Not all filters exist for isPublicDomain on search; filter at object fetch time
+    const search = await getJson<SearchResp>(`${BASE}/search?${params.toString()}`);
+    const ids = search.objectIDs ?? [];
+    const results: Array<Pick<ObjectResp, "objectID" | "title" | "isPublicDomain" | "primaryImageSmall">> = [];
 
-//     for (const id of ids) {
-//       if (results.length >= input.max) break;
-//       try {
-//         const obj = await getJson<ObjectResp>(`${BASE}/objects/${id}`);
-//         if (obj.isPublicDomain) {
-//           results.push({
-//             objectID: obj.objectID,
-//             title: obj.title,
-//             isPublicDomain: obj.isPublicDomain,
-//             primaryImageSmall: obj.primaryImageSmall
-//           });
-//         }
-//       } catch {
-//         // ignore individual fetch failures
-//       }
-//     }
+    for (const id of ids) {
+      if (results.length >= input.max) break;
+      try {
+        const obj = await getJson<ObjectResp>(`${BASE}/objects/${id}`);
+        if (obj.isPublicDomain) {
+          results.push({
+            objectID: obj.objectID,
+            title: obj.title,
+            isPublicDomain: obj.isPublicDomain,
+            primaryImageSmall: obj.primaryImageSmall
+          });
+        }
+      } catch {
+        // ignore individual fetch failures
+      }
+    }
 
-//     return {
-//       content: [
-//         {
-//           type: "text",
-//           text: JSON.stringify({ returned: results.length, items: results }, null, 2)
-//         }
-//       ]
-//     };
-//   }
-// );
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify({ returned: results.length, items: results }, null, 2)
+        }
+      ]
+    };
+  }
+);
 
 // 3) Get the primary image URL for a given object ID
 server.tool(
